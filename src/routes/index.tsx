@@ -282,7 +282,10 @@ function Index() {
           </dl>
           <Button className="mt-8 h-12 w-full" onClick={() => connect("origin")}><Wallet className="mr-2 size-4" />{connected.origin ? "Wallet Connected" : "Connect Wallet"}</Button>
         </section>
-        <SurveyForm />
+        <details className="mt-5">
+          <summary className="w-fit cursor-pointer text-sm text-primary hover:underline">Report a service issue</summary>
+          <SurveyForm />
+        </details>
       </div>
 
       {validatePicker && (

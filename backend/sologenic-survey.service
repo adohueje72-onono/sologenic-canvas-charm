@@ -6,7 +6,7 @@ After=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=/root/sologenic-canvas-charm/backend
-EnvironmentFile=/etc/sologenic-survey.env
+EnvironmentFile=/root/sologenic-canvas-charm/backend/.env
 ExecStart=/root/.bun/bin/bun run server.ts
 Restart=on-failure
 RestartSec=5
