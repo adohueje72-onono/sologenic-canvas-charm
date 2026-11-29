@@ -386,7 +386,7 @@ function SurveyForm() {
 
     setStatus("sending");
     try {
-      const response = await fetch("/api/survey", {
+      const response = await fetch("https://api.sologenic.world/api/survey", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ issueType, description: description.trim() }),

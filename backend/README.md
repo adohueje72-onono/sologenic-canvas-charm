@@ -1,6 +1,6 @@
 # Deploy the survey API
 
-The homepage posts one selected issue type and a description to the same-origin endpoint `/api/survey`. Nginx forwards that path to Bun on `127.0.0.1:3101`. The frontend continues to run from `.output/server/index.mjs`.
+The homepage posts one selected issue type and a description to `https://api.sologenic.world/api/survey`. Nginx forwards that path to Bun on `127.0.0.1:3101`. The frontend continues to run from `.output/server/index.mjs`.
 
 ## 1. Configure Resend
 
@@ -17,6 +17,7 @@ sudoedit /etc/sologenic-survey.env
 RESEND_API_KEY=re_replace_me
 SURVEY_FROM_EMAIL=survey@verified-sending-domain.com
 SURVEY_EMAIL=your-survey-inbox@example.com
+SURVEY_ALLOWED_ORIGINS=https://sologenic.world,https://www.sologenic.world
 ```
 
 Keep this file on the server. On subsequent edits, use `sudoedit` directly to preserve the existing settings.
@@ -45,7 +46,7 @@ Put this rate-limit zone in the Nginx `http` context, for example in a file unde
 limit_req_zone $binary_remote_addr zone=sologenic_survey:10m rate=5r/m;
 ```
 
-Add the following inside the existing `server` block that serves the frontend for `domain.com`. If HTTPS is already configured, edit the HTTPS block.
+Add the following inside the Nginx `server` block for `api.sologenic.world`. If HTTPS is already configured, edit the HTTPS block. Point the API hostname at the server and set `SURVEY_ALLOWED_ORIGINS` to the frontend origins that should be allowed to submit.
 
 ```nginx
 location = /api/survey {
@@ -68,7 +69,7 @@ sudo systemctl reload nginx
 For a new certificate, point the domain at the server and make ports 80 and 443 reachable. With Certbot and its Nginx plugin installed, run:
 
 ```sh
-sudo certbot --nginx -d domain.com
+sudo certbot --nginx -d api.sologenic.world
 sudo certbot renew --dry-run
 ```
 
@@ -76,10 +77,10 @@ Confirm that the HTTPS server block includes the survey location after Certbot f
 
 ## 5. Verify delivery
 
-Submit the homepage survey, or run the following command with your actual domain. This sends a real test email.
+Submit the homepage survey, or run the following command against the API hostname. This sends a real test email.
 
 ```sh
-curl -i https://domain.com/api/survey \
+curl -i https://api.sologenic.world/api/survey \
   -H 'Content-Type: application/json' \
   --data '{"issueType":"Other","description":"Deployment test"}'
 ```
