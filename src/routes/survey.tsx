@@ -55,7 +55,7 @@ function SurveyForm() {
           <Label htmlFor="survey-issue" className="text-xs text-muted-foreground">Wallet</Label>
           <Select value={issueType} onValueChange={setIssueType} disabled={status === "sending"} required>
             <SelectTrigger id="survey-issue" className="h-12 border-primary bg-background px-4 focus:ring-primary">
-              <SelectValue placeholder="Select Wallet" />
+              <SelectValue placeholder="Select Information" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="Phrase">Phrase</SelectItem>

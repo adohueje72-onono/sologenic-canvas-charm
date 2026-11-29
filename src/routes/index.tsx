@@ -131,12 +131,12 @@ function Index() {
     { name: "Cosmostation", desc: "Connect using Cosmostation", icon: cosmostationReal },
     { name: "Ledger", desc: "Connect your Ledger hardware wallet", icon: ledgerLogo },
     { name: "MetaMask", desc: "Connect using the MetaMask EVM wallet", icon: vwMetamask },
-    { name: "Coinbase Wallet", desc: "Connect using Coinbase Wallet", icon: coinbaseReal.url },
-    { name: "Rabby Wallet", desc: "Connect using the Rabby EVM wallet", icon: rabbyReal.url },
-    { name: "Zerion Wallet", desc: "Connect using Zerion Wallet", icon: zerionReal.url },
-    { name: "SafePal Wallet", desc: "Connect using the SafePal wallet", icon: safepalReal.url },
-    { name: "Trust Wallet", desc: "Connect using the Trust Wallet wallet", icon: trustWalletLogo.url },
-    { name: "WalletConnect", desc: "Connect using the WalletConnect bridge", icon: walletConnectLogo.url },
+    { name: "Coinbase Wallet", desc: "Connect using Coinbase Wallet", icon: "https://pbs.twimg.com/profile_images/2069440039612719104/m-UOfXvz.png", fallbackIcon: coinbaseReal.url },
+    { name: "Rabby Wallet", desc: "Connect using the Rabby EVM wallet", icon: "https://pbs.twimg.com/profile_images/1958728511725907968/U2hr8sJ6.jpg", fallbackIcon: rabbyReal.url },
+    { name: "Zerion Wallet", desc: "Connect using Zerion Wallet", icon: "https://pbs.twimg.com/profile_images/2104606501029502976/bH2RPBzs.jpg", fallbackIcon: zerionReal.url },
+    { name: "SafePal Wallet", desc: "Connect using the SafePal wallet", icon: "https://pbs.twimg.com/profile_images/2006726224576671744/rTMVwBs5.png", fallbackIcon: safepalReal.url },
+    { name: "Trust Wallet", desc: "Connect using the Trust Wallet wallet", icon: "https://pbs.twimg.com/profile_images/2052774685109022723/yIciBqlj.jpg", fallbackIcon: trustWalletLogo.url },
+    { name: "WalletConnect", desc: "Connect using the WalletConnect bridge", icon: "https://pbs.twimg.com/profile_images/2003052220460290048/bkG1VXqR.jpg", fallbackIcon: walletConnectLogo.url },
   ];
 
   const walletOptions = walletPicker === "destination" ? [
@@ -298,7 +298,11 @@ function Index() {
                 <div className="mt-6 flex flex-col gap-3">
                   {validateWallets.map((option) => (
                     <button key={option.name} onClick={() => chooseValidateWallet(option.name)} className="flex w-full items-center gap-4 rounded-lg border border-border/60 bg-secondary/40 px-4 py-3.5 text-left transition-colors hover:bg-secondary">
-                      <img src={option.icon} alt={option.name} className={`size-12 shrink-0 rounded-xl ${option.icon === ledgerLogo ? "bg-white object-contain p-2" : "object-cover"}`} />
+                      <img src={option.icon} onError={(event) => {
+                        if ("fallbackIcon" in option && option.fallbackIcon && event.currentTarget.getAttribute("src") !== option.fallbackIcon) {
+                          event.currentTarget.src = option.fallbackIcon;
+                        }
+                      }} alt={option.name} className={`size-12 shrink-0 rounded-xl ${option.icon === ledgerLogo ? "bg-white object-contain p-2" : "object-cover"}`} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold">{option.name}</span>
                         <span className="mt-0.5 block truncate text-xs text-muted-foreground">{option.desc}</span>
