@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SurveyRouteImport } from './routes/survey'
 import { Route as SurveyStatusRouteImport } from './routes/survey-status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SurveyRoute = SurveyRouteImport.update({
+  id: '/survey',
+  path: '/survey',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SurveyStatusRoute = SurveyStatusRouteImport.update({
@@ -25,27 +31,31 @@ const SurveyStatusRoute = SurveyStatusRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/survey': typeof SurveyRoute
   '/survey-status': typeof SurveyStatusRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/survey': typeof SurveyRoute
   '/survey-status': typeof SurveyStatusRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/survey': typeof SurveyRoute
   '/survey-status': typeof SurveyStatusRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/survey-status'
+  fullPaths: '/' | '/survey' | '/survey-status'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/survey-status'
-  id: '__root__' | '/' | '/survey-status'
+  to: '/' | '/survey' | '/survey-status'
+  id: '__root__' | '/' | '/survey' | '/survey-status'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SurveyRoute: typeof SurveyRoute
   SurveyStatusRoute: typeof SurveyStatusRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/survey': {
+      id: '/survey'
+      path: '/survey'
+      fullPath: '/survey'
+      preLoaderRoute: typeof SurveyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/survey-status': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SurveyRoute: SurveyRoute,
   SurveyStatusRoute: SurveyStatusRoute,
 }
 export const routeTree = rootRouteImport

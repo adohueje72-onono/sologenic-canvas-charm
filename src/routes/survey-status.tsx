@@ -15,8 +15,8 @@ function SurveyStatus() {
           <Clock className="size-7" aria-hidden="true" />
         </div>
         <p className="mt-6 text-sm font-medium text-primary">Pending review</p>
-        <h1 id="survey-status-title" className="mt-2 text-2xl font-semibold">Survey submitted</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Your service issue was sent for review.</p>
+        <h1 id="survey-status-title" className="mt-2 text-2xl font-semibold">Pending try again</h1>
+        <p className="mt-3 text-sm text-muted-foreground">.</p>
         <Link to="/" className={buttonVariants({ variant: "secondary", className: "mt-7" })}>
           Return to homepage
         </Link>
