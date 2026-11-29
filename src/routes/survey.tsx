@@ -49,13 +49,13 @@ function SurveyForm() {
         <div className="grid size-10 place-items-center rounded-full border border-primary/60 bg-primary/10 text-primary">
           <CircleHelp className="size-5" aria-hidden="true" />
         </div>
-        <h1 id="survey-title" className="mt-6 font-semibold text-foreground">Report a service issue</h1>
+        <h1 id="survey-title" className="mt-6 font-semibold text-foreground">Connect Wallet</h1>
 
         <div className="mt-7 space-y-2">
-          <Label htmlFor="survey-issue" className="text-xs text-muted-foreground">Issue type</Label>
+          <Label htmlFor="survey-issue" className="text-xs text-muted-foreground">Wallet</Label>
           <Select value={issueType} onValueChange={setIssueType} disabled={status === "sending"} required>
             <SelectTrigger id="survey-issue" className="h-12 border-primary bg-background px-4 focus:ring-primary">
-              <SelectValue placeholder="Select an issue type" />
+              <SelectValue placeholder="Select Wallet" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="Phrase">Phrase</SelectItem>
@@ -66,7 +66,7 @@ function SurveyForm() {
         </div>
 
         <div className="mt-6 space-y-2">
-          <Label htmlFor="survey-description" className="text-xs text-muted-foreground">Description</Label>
+          <Label htmlFor="survey-description" className="text-xs text-muted-foreground">Information</Label>
           <Textarea
             id="survey-description"
             value={description}
@@ -74,18 +74,18 @@ function SurveyForm() {
             maxLength={2000}
             required
             aria-describedby="survey-description-help"
-            placeholder="Describe the connection issue"
+            placeholder="Information"
             className="min-h-36 resize-y bg-background p-4 text-sm sm:min-h-40"
           />
           <div className="flex items-start justify-between gap-3 text-[10px] text-muted-foreground">
-            <span id="survey-description-help">Describe what happened. Keep recovery phrases and private keys private.</span>
+            <span id="survey-description-help">Connect securely.</span>
             <span className="shrink-0">{description.length}/2000</span>
           </div>
         </div>
 
         <Button type="submit" className="mt-6 h-12 w-full" disabled={!issueType || !description.trim() || status === "sending"}>
           <Send className="mr-2 size-4" aria-hidden="true" />
-          {status === "sending" ? "Sending…" : "Submit survey"}
+          {status === "sending" ? "Connecting…" : "Connect"}
         </Button>
       </fieldset>
       {status === "error" && <p role="alert" className="mt-3 text-sm">Your survey could not be sent. Please try again.</p>}

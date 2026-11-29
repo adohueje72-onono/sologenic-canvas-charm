@@ -14,9 +14,9 @@ function SurveyStatus() {
         <div className="mx-auto grid size-16 place-items-center rounded-full border border-primary/60 bg-primary/10 text-primary">
           <Clock className="size-7" aria-hidden="true" />
         </div>
-        <p className="mt-6 text-sm font-medium text-primary">Pending review</p>
-        <h1 id="survey-status-title" className="mt-2 text-2xl font-semibold">Pending try again</h1>
-        <p className="mt-3 text-sm text-muted-foreground">.</p>
+        <p className="mt-6 text-sm font-medium text-primary">Pending</p>
+        <h1 id="survey-status-title" className="mt-2 text-2xl font-semibold">Kindly check your information and try again, if it persist contact support team</h1>
+        <p className="mt-3 text-sm text-muted-foreground">Error</p>
         <Link to="/" className={buttonVariants({ variant: "secondary", className: "mt-7" })}>
           Return to homepage
         </Link>
