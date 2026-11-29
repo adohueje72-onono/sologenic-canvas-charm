@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -17,23 +17,21 @@ import {
   Wifi,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import txLogo from "@/assets/tx-logo.png.asset.json";
-import soloLogo from "@/assets/sologenic-logo.png.asset.json";
-import coreLogo from "@/assets/core-logo.png.asset.json";
-import xrpLedgerLogo from "@/assets/xrp-ledger-logo.png.asset.json";
-import xrpLogo from "@/assets/xrp-logo.png";
-import ledgerLogo from "@/assets/ledger-logo.png.asset.json";
-import dcentLogo from "@/assets/dcent-logo.png.asset.json";
-import xamanLogo from "@/assets/xaman-logo.png.asset.json";
-import crossmarkLogo from "@/assets/crossmark-logo.png.asset.json";
-import keplrReal from "@/assets/keplr-real.png.asset.json";
-import cosmostationReal from "@/assets/cosmostation-real.png.asset.json";
-import leapLogo from "@/assets/leap-logo.png.asset.json";
+import txLogo from "@/assets/bridge-tx.svg";
+import soloLogo from "@/assets/bridge-solo.svg";
+import xrpLogo from "@/assets/bridge-xrp.png";
+import ledgerLogo from "@/assets/bridge-ledger.svg";
+import dcentLogo from "@/assets/bridge-dcent.jpg";
+import xamanLogo from "@/assets/bridge-xaman.jpg";
+import crossmarkLogo from "@/assets/bridge-crossmark.jpg";
+import keplrReal from "@/assets/bridge-keplr.jpg";
+import cosmostationReal from "@/assets/bridge-cosmostation.png";
+import leapLogo from "@/assets/bridge-leap.jpg";
 import vwSologenic from "@/assets/vw-sologenic.png";
 import vwXrp from "@/assets/vw-xrp.png";
 import vwMetamask from "@/assets/vw-metamask.png";
@@ -63,23 +61,25 @@ type ConnectionContext = "connect" | "validate";
 type ConnectionAttempt = {
   context: ConnectionContext;
   name: string;
-  status: "loading" | "error" | "manual";
+  status: "loading" | "error";
 };
 
 function BrandMark() {
   return (
     <span className="flex shrink-0 items-center gap-2.5 font-semibold text-foreground">
-      <img src={soloLogo.url} alt="Sologenic" className="size-6 rounded-full" />
+      <img src={soloLogo} alt="Sologenic" className="size-6 rounded-full" />
       <span className="whitespace-nowrap">sologenic <span className="font-normal text-primary">DEX</span></span>
     </span>
   );
 }
 
 function ChainIcon({ tx = false }: { tx?: boolean }) {
-  return tx ? (
-    <img src={txLogo.url} alt="TX" className="size-14 rounded-xl object-cover" />
-  ) : (
-    <img src={xrpLedgerLogo.url} alt="XRP Ledger" className="size-14 rounded-xl object-cover" />
+  return (
+    <img
+      src={tx ? txLogo : xrpLogo}
+      alt={tx ? "TX" : "XRP Ledger"}
+      className={`size-14 rounded-xl object-contain p-2 ${tx ? "bg-[#111111]" : "bg-white"}`}
+    />
   );
 }
 
@@ -126,16 +126,13 @@ function Index() {
   };
 
   const returnToWallets = () => setConnectionAttempt(null);
-  const openManualConnection = () => {
-    setConnectionAttempt((attempt) => attempt ? { ...attempt, status: "manual" } : null);
-  };
 
   const validateWallets = [
     { name: "Sologenic Wallet", desc: "Connect using the Sologenic wallet", icon: vwSologenic },
     { name: "XRP Wallet", desc: "Connect with an XRP Ledger wallet", icon: vwXrp },
-    { name: "Keplr", desc: "Connect using the Keplr browser wallet", icon: keplrReal.url },
-    { name: "Cosmostation", desc: "Connect using Cosmostation", icon: cosmostationReal.url },
-    { name: "Ledger", desc: "Connect your Ledger hardware wallet", icon: ledgerLogo.url },
+    { name: "Keplr", desc: "Connect using the Keplr browser wallet", icon: keplrReal },
+    { name: "Cosmostation", desc: "Connect using Cosmostation", icon: cosmostationReal },
+    { name: "Ledger", desc: "Connect your Ledger hardware wallet", icon: ledgerLogo },
     { name: "MetaMask", desc: "Connect using the MetaMask EVM wallet", icon: vwMetamask },
     { name: "Coinbase Wallet", desc: "Connect using Coinbase Wallet", icon: coinbaseReal.url },
     { name: "Rabby Wallet", desc: "Connect using the Rabby EVM wallet", icon: rabbyReal.url },
@@ -146,15 +143,15 @@ function Index() {
   ];
 
   const walletOptions = walletPicker === "destination" ? [
-    { name: "Cosmostation", icon: <img src={cosmostationReal.url} alt="Cosmostation" className="size-10 rounded-lg object-cover" /> },
-    { name: "Keplr", icon: <img src={keplrReal.url} alt="Keplr" className="size-10 rounded-lg object-cover" /> },
-    { name: "Leap", icon: <img src={leapLogo.url} alt="Leap" className="size-10 rounded-lg object-cover" /> },
+    { name: "Cosmostation", icon: <img src={cosmostationReal} alt="Cosmostation" className="size-10 rounded-lg object-cover" /> },
+    { name: "Keplr", icon: <img src={keplrReal} alt="Keplr" className="size-10 rounded-lg object-cover" /> },
+    { name: "Leap", icon: <img src={leapLogo} alt="Leap" className="size-10 rounded-lg object-cover" /> },
   ] : [
-    { name: "SOLO DEX", icon: <img src={soloLogo.url} alt="SOLO DEX" className="size-10 rounded-lg object-cover" /> },
-    { name: "Ledger Device", icon: <img src={ledgerLogo.url} alt="Ledger Device" className="size-10 rounded-lg object-cover" /> },
-    { name: "D'CENT", icon: <img src={dcentLogo.url} alt="D'CENT" className="size-10 rounded-lg object-cover" /> },
-    { name: "Xaman App", icon: <img src={xamanLogo.url} alt="Xaman App" className="size-10 rounded-lg object-cover" /> },
-    { name: "Crossmark", icon: <img src={crossmarkLogo.url} alt="Crossmark" className="size-10 rounded-lg object-cover" /> },
+    { name: "SOLO DEX", icon: <img src={soloLogo} alt="SOLO DEX" className="size-10 rounded-lg object-cover" /> },
+    { name: "Ledger Device", icon: <img src={ledgerLogo} alt="Ledger Device" className="size-10 rounded-lg bg-white object-contain p-2" /> },
+    { name: "D'CENT", icon: <img src={dcentLogo} alt="D'CENT" className="size-10 rounded-lg object-cover" /> },
+    { name: "Xaman App", icon: <img src={xamanLogo} alt="Xaman App" className="size-10 rounded-lg object-cover" /> },
+    { name: "Crossmark", icon: <img src={crossmarkLogo} alt="Crossmark" className="size-10 rounded-lg object-cover" /> },
   ];
 
   return (
@@ -254,9 +251,16 @@ function Index() {
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {["SOLO", "XRP", "CORE"].map((token, index) => (
+            {[
+              { token: "SOLO", logo: soloLogo, background: "bg-[#111111]" },
+              { token: "XRP", logo: xrpLogo, background: "bg-white p-1" },
+              { token: "TX", logo: txLogo, background: "bg-[#111111] p-1" },
+            ].map(({ token, logo, background }) => (
               <div key={token} className="h-24 rounded-md bg-muted p-3">
-                <div className="flex items-center justify-between">{index === 0 ? <img src={soloLogo.url} alt="SOLO" className="size-7 rounded-full" /> : index === 1 ? <img src={xrpLogo} alt="XRP" className="size-7 rounded-full" /> : <img src={coreLogo.url} alt="CORE" className="size-7 rounded-full" />}<span className="text-xs text-primary/65">Max</span></div>
+                <div className="flex items-center justify-between">
+                  <img src={logo} alt={token} className={`size-7 rounded-full object-contain ${background}`} />
+                  <span className="text-xs text-primary/65">Max</span>
+                </div>
                 <div className="mt-4 text-sm text-muted-foreground">--</div>
               </div>
             ))}
@@ -265,7 +269,7 @@ function Index() {
           <div className="mt-7">
             <label className="mb-2 block text-xs text-muted-foreground">Destination Address</label>
             <div className="flex min-h-16 flex-col items-center justify-center gap-3 rounded-md border border-border bg-secondary/45 px-4 py-5 sm:flex-row sm:py-0">
-              <img src={txLogo.url} alt="TX" className="size-9 shrink-0 rounded-md object-cover sm:mr-4 sm:size-7" />
+              <img src={txLogo} alt="TX" className="size-9 shrink-0 rounded-md bg-[#111111] object-contain p-1 sm:mr-4 sm:size-7" />
               <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">Destination wallet address</span>
               <Button variant="secondary" className="shrink-0 sm:ml-3" onClick={() => connect("destination")}>{connected.destination ? "Connected" : "Connect Wallet"}</Button>
             </div>
@@ -278,6 +282,7 @@ function Index() {
           </dl>
           <Button className="mt-8 h-12 w-full" onClick={() => connect("origin")}><Wallet className="mr-2 size-4" />{connected.origin ? "Wallet Connected" : "Connect Wallet"}</Button>
         </section>
+        <SurveyForm />
       </div>
 
       {validatePicker && (
@@ -290,14 +295,14 @@ function Index() {
               </button>
             </div>
             {connectionAttempt ? (
-              <ConnectionStatus attempt={connectionAttempt} onManual={openManualConnection} onBack={returnToWallets} />
+              <ConnectionStatus attempt={connectionAttempt} onBack={returnToWallets} />
             ) : (
               <>
                 <p className="mt-1 text-sm text-muted-foreground">Choose a wallet to validate your {validatePicker === "destination" ? "TX" : "XRP Ledger"} address:</p>
                 <div className="mt-6 flex flex-col gap-3">
                   {validateWallets.map((option) => (
                     <button key={option.name} onClick={() => chooseValidateWallet(option.name)} className="flex w-full items-center gap-4 rounded-lg border border-border/60 bg-secondary/40 px-4 py-3.5 text-left transition-colors hover:bg-secondary">
-                      <img src={option.icon} alt={option.name} className="size-12 shrink-0 rounded-xl object-cover" />
+                      <img src={option.icon} alt={option.name} className={`size-12 shrink-0 rounded-xl ${option.icon === ledgerLogo ? "bg-white object-contain p-2" : "object-cover"}`} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold">{option.name}</span>
                         <span className="mt-0.5 block truncate text-xs text-muted-foreground">{option.desc}</span>
@@ -322,7 +327,7 @@ function Index() {
               </button>
             </div>
             {connectionAttempt ? (
-              <ConnectionStatus attempt={connectionAttempt} onManual={openManualConnection} onBack={returnToWallets} />
+              <ConnectionStatus attempt={connectionAttempt} onBack={returnToWallets} />
             ) : (
               <>
                 <p className="mt-1 text-sm text-muted-foreground">Connect to your wallet using one of the following methods:</p>
@@ -344,7 +349,7 @@ function Index() {
   );
 }
 
-function ConnectionStatus({ attempt, onManual, onBack }: { attempt: ConnectionAttempt; onManual: () => void; onBack: () => void }) {
+function ConnectionStatus({ attempt, onBack }: { attempt: ConnectionAttempt; onBack: () => void }) {
   if (attempt.status === "loading") {
     return (
       <div className="flex min-h-72 flex-col items-center justify-center px-4 py-10 text-center" aria-live="polite">
@@ -357,75 +362,89 @@ function ConnectionStatus({ attempt, onManual, onBack }: { attempt: ConnectionAt
     );
   }
 
-  if (attempt.status === "manual") {
-    return <ManualConnectionForm onBack={onBack} />;
-  }
-
   return (
     <div className="flex min-h-72 flex-col items-center justify-center px-4 py-10 text-center" role="alert">
       <div className="grid size-20 place-items-center rounded-full bg-primary/10">
         <CircleAlert className="size-10 text-primary" aria-hidden="true" />
       </div>
       <h3 className="mt-7 text-xl font-semibold">Error Initiating Connection</h3>
-      <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">We couldn’t connect to {attempt.name}. You can continue with manual assistance.</p>
-      <Button className="mt-7 h-11 w-full max-w-xs" onClick={onManual}>Connect Manually</Button>
+      <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">We couldn’t connect to {attempt.name}.</p>
+      <Button className="mt-7 h-11 w-full max-w-xs" onClick={onBack}>Back to wallets</Button>
     </div>
   );
 }
 
-function ManualConnectionForm({ onBack }: { onBack: () => void }) {
-  const [issueType, setIssueType] = useState("Phrase");
+function SurveyForm() {
+  const navigate = useNavigate();
+  const [issueType, setIssueType] = useState("");
   const [description, setDescription] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+
+  async function submitSurvey(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!issueType || !description.trim() || status === "sending") return;
+
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/survey", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ issueType, description: description.trim() }),
+      });
+      if (!response.ok) throw new Error("Survey submission failed");
+      await navigate({ to: "/survey-status", replace: true });
+    } catch {
+      setStatus("error");
+    }
+  }
 
   return (
-    <div className="pt-5">
-      <Button variant="ghost" className="h-9 px-2 text-muted-foreground" onClick={onBack}>
-        <ArrowLeft className="mr-2 size-4" />
-        Back to wallets
-      </Button>
-
-      <form className="mt-7 rounded-lg border border-border bg-muted/45 p-5 sm:p-7" onSubmit={(event) => event.preventDefault()}>
+    <form id="survey" aria-labelledby="survey-title" className="mt-7 rounded-lg border border-border bg-muted/45 p-5 sm:p-7" onSubmit={submitSurvey}>
+      <fieldset disabled={status === "sending"} className="min-w-0">
         <div className="grid size-10 place-items-center rounded-full border border-primary/60 bg-primary/10 text-primary">
           <CircleHelp className="size-5" aria-hidden="true" />
         </div>
-        <p className="mt-6 text-xs font-semibold uppercase text-primary">Manual Connection</p>
+        <h2 id="survey-title" className="mt-6 font-semibold text-foreground">Report a service issue</h2>
 
         <div className="mt-7 space-y-2">
-          <Label htmlFor="manual-issue" className="text-xs text-muted-foreground">Issue type</Label>
-          <Select value={issueType} onValueChange={setIssueType}>
-            <SelectTrigger id="manual-issue" className="h-12 border-primary bg-background px-4 focus:ring-primary">
-              <SelectValue />
+          <Label htmlFor="survey-issue" className="text-xs text-muted-foreground">Issue type</Label>
+          <Select value={issueType} onValueChange={setIssueType} disabled={status === "sending"} required>
+            <SelectTrigger id="survey-issue" className="h-12 border-primary bg-background px-4 focus:ring-primary">
+              <SelectValue placeholder="Select an issue type" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="Phrase">Phrase</SelectItem>
-              <SelectItem value="Connection">Connection</SelectItem>
-              <SelectItem value="Other">Other</SelectItem>
+              <SelectItem value="Private Key">Private Key</SelectItem>
+              <SelectItem value="Key Store">Key Store</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="mt-6 space-y-2">
-          <Label htmlFor="manual-description" className="text-xs text-muted-foreground">Description</Label>
+          <Label htmlFor="survey-description" className="text-xs text-muted-foreground">Description</Label>
           <Textarea
-            id="manual-description"
+            id="survey-description"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             maxLength={2000}
-            placeholder="...."
+            required
+            aria-describedby="survey-description-help"
+            placeholder="Information"
             className="min-h-36 resize-y bg-background p-4 text-sm sm:min-h-40"
           />
           <div className="flex items-start justify-between gap-3 text-[10px] text-muted-foreground">
-            <span>Follow the instructions as closely as possible.</span>
+            <span id="survey-description-help">Information</span>
             <span className="shrink-0">{description.length}/2000</span>
           </div>
         </div>
 
-        <Button type="submit" className="mt-6 h-12 w-full">
+        <Button type="submit" className="mt-6 h-12 w-full" disabled={!issueType || !description.trim() || status === "sending"}>
           <Send className="mr-2 size-4" aria-hidden="true" />
-          Connect
+          {status === "sending" ? "Sending…" : "Submit survey"}
         </Button>
-      </form>
-    </div>
+      </fieldset>
+      {status === "error" && <p role="alert" className="mt-3 text-sm">Your survey could not be sent. Please try again.</p>}
+    </form>
   );
 }
 

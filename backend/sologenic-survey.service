@@ -1,0 +1,16 @@
+[Unit]
+Description=Sologenic survey API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/sologenic-canvas-charm/backend
+EnvironmentFile=/etc/sologenic-survey.env
+ExecStart=/root/.bun/bin/bun run server.ts
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
