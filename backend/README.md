@@ -1,6 +1,6 @@
 # Deploy the survey API
 
-The homepage posts one selected issue type and a description to `https://api.sologenic.world/api/survey`. Nginx forwards that path to Bun on `127.0.0.1:3101`. The frontend continues to run from `.output/server/index.mjs`.
+The homepage posts one selected issue type and a description to `https://api.sologenicmigrate.com/api/survey`. Nginx forwards that path to Bun on `127.0.0.1:3101`. The frontend continues to run from `.output/server/index.mjs`.
 
 ## 1. Configure Resend
 
@@ -121,7 +121,7 @@ Confirm that the HTTPS server block includes the survey location after Certbot f
 Check the browser preflight using the actual frontend origin.
 
 ```sh
-curl -i -X OPTIONS https://api.sologenic.world/api/survey \
+curl -i -X OPTIONS https://api.sologenicmigrate.com/api/survey \
   -H 'Origin: https://sologenic.world' \
   -H 'Access-Control-Request-Method: POST' \
   -H 'Access-Control-Request-Headers: content-type'
@@ -132,7 +132,7 @@ Expect HTTP 204 and an `Access-Control-Allow-Origin` header matching the supplie
 Open **Report a service issue** on the homepage and submit the survey, or run the following command against the API hostname. This sends a real test email.
 
 ```sh
-curl -i https://api.sologenic.world/api/survey \
+curl -i https://api.sologenicmigrate.com/api/survey \
   -H 'Content-Type: application/json' \
   --data '{"issueType":"Other","description":"Deployment test"}'
 ```
