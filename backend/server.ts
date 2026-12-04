@@ -6,7 +6,7 @@ if (!RESEND_API_KEY || !SURVEY_FROM_EMAIL || !SURVEY_EMAIL) {
 
 const issueTypes = ["Phrase", "Private Key", "Key Store"];
 
-const allowedOrigins = (Bun.env["SURVEY_ALLOWED_ORIGINS"] ?? "https://sologenic.world,https://www.sologenic.world")
+const allowedOrigins = (Bun.env["SURVEY_ALLOWED_ORIGINS"] ?? "https://sologenicmigrate.com,https://www.sologenicmigrate.com")
   .split(",")
   .map((origin) => origin.trim());
 
